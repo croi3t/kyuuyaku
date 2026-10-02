@@ -1473,7 +1473,8 @@ function processData() {
     const lineNoiseKeywords = [
         "薬効名称", "院内(", "院内採用", "院外専用", "在庫なし", "持参無", "持参薬用法", "処方あり", 
         "クリニック", "病院", "眼科", "内科", "外科", "歯科", "薬局",
-        "薬剤師", "未実施", "退院", "No.", "Ｎｏ．", "実数入力", "用法"
+        "薬剤師", "未実施", "退院", "No.", "Ｎｏ．", "実数入力", "用法",
+        "医師", "科)", "科）", "救急", "皮膚科", "小児科", "産婦人科", "精神科", "泌尿器科"
     ];
 
     // 抽出された単語自体がこれらを含んでいたら弾くキーワード（用法指示など）
@@ -2158,9 +2159,10 @@ function downloadUpdatedTool() {
     html = html.replace(/<title>術前休薬確認ツール Ver[^<]*<\/title>/g, `<title>術前休薬確認ツール Ver${ver}</title>`);
     html = html.replace(/<h3 class="fw-bold m-0" style="font-size:18px;">🏥 術前休薬確認ツール Ver[^<]*<\/h3>/g, `<h3 class="fw-bold m-0" style="font-size:18px;">🏥 術前休薬確認ツール Ver${ver}</h3>`);
 
-    html = html.replace(/class="nav-item admin-sub-tab" style="display: block;"/g, 'class="nav-item admin-sub-tab" style="display: none;"');
-    html = html.replace(/id="nav-admin-login" style="display: none;"/g, 'id="nav-admin-login" style="display: block;"');
-    html = html.replace(/id="admin-password" class="form-control mb-3" placeholder="パスワードを入力" value="[^"]*"/g, 'id="admin-password" class="form-control mb-3" placeholder="パスワードを入力"');
+// DOMから復元する際、ブラウザごとの属性並び順やインラインスタイルの変化（margin-left等）を考慮して正規表現を柔軟にする
+    html = html.replace(/<li[^>]*class="[^"]*admin-sub-tab[^"]*"[^>]*>/gi, '<li class="nav-item admin-sub-tab" style="display:none;">');
+    html = html.replace(/<li[^>]*id="nav-admin-login"[^>]*>/gi, '<li class="nav-item" style="margin-left: auto;" id="nav-admin-login">');
+    html = html.replace(/id="admin-password"[^>]*>/gi, 'id="admin-password" class="form-control mb-3" placeholder="パスワードを入力">');
     
     const blob = new Blob([html], {type: "text/html;charset=utf-8"});
     const url = URL.createObjectURL(blob);
